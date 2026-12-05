@@ -28,13 +28,7 @@
 
     <div
       class="col-md-4 col-lg-3 col-xl-2"
-      v-if="
-        !loading &&
-        character &&
-        character.character &&
-        characterMatch &&
-        selfCharacter
-      "
+      v-if="!loading && character && character.character && selfCharacter"
     >
       <sidebar
         :character="character"
@@ -46,13 +40,7 @@
     </div>
     <div
       class="col-md-8 col-lg-9 col-xl-10 profile-body"
-      v-if="
-        !loading &&
-        character &&
-        character.character &&
-        characterMatch &&
-        selfCharacter
-      "
+      v-if="!loading && character && character.character && selfCharacter"
     >
       <div id="characterView">
         <div>
@@ -111,7 +99,7 @@
                     </profile-analysis>
                     <match-report
                       :characterMatch="characterMatch"
-                      v-else
+                      v-else-if="characterMatch"
                     ></match-report>
                   </template>
 
@@ -248,7 +236,10 @@
 
   import { StandardBBCodeParser } from '../../bbcode/standard';
   import { BBCodeView } from '../../bbcode/view';
-  import { CharacterCacheRecord } from '../../learn/profile-cache';
+  import {
+    CharacterCacheRecord,
+    ProfileCache
+  } from '../../learn/profile-cache';
   import * as Utils from '../utils';
   import { methods, Store } from './data_store';
   import {
@@ -268,7 +259,7 @@
   import ReconView from './recon.vue';
   import Sidebar from './sidebar.vue';
   import core from '../../chat/core';
-  import { Matcher, MatchReport } from '../../learn/matcher';
+  import { MatchReport } from '../../learn/matcher';
   import MatchReportView from './match-report.vue';
   import ProfileAnalysis from '../../learn/recommend/ProfileAnalysis.vue';
   import { CharacterImage, SimpleCharacter } from '../../interfaces';
@@ -377,7 +368,7 @@
       async name(): Promise<void> {
         this.tab = '0';
         this.autoExpandCustoms =
-          core.state.settings.risingAutoExpandCustomKinks;
+          core.state.generalSettings?.risingAutoExpandCustomKinks ?? true;
 
         await this.load();
 
@@ -706,10 +697,7 @@
       updateMatches(): void {
         if (!this.selfCharacter || !this.character) return;
 
-        this.characterMatch = Matcher.identifyBestMatchReport(
-          this.selfCharacter.character,
-          this.character.character
-        );
+        this.characterMatch = ProfileCache.match(this.character) ?? undefined;
 
         // console.log('Match', this.selfCharacter.character.name, this.character.character.name, this.characterMatch);
       },
@@ -1030,6 +1018,10 @@
       .infotag-value {
         margin-bottom: 0;
       }
+
+      .infotag-label {
+        color: inherit;
+      }
     }
   }
 
@@ -1098,7 +1090,7 @@
         padding-right: 4px;
 
         span {
-          color: var(--scoreTitleColor);
+          //color: var(--scoreTitleColor);
           font-weight: bold;
         }
       }
@@ -1119,7 +1111,7 @@
   .infotag.match {
     color: var(--scoreMatchFg);
     background-color: var(--scoreMatchBg);
-    border: solid 1px var(--scoreMatchFg);
+    border: solid 1px var(--scoreMatchBorder);
   }
 
   .character-kinks-block .character-kink.comparison-yes,
@@ -1127,7 +1119,7 @@
   .infotag.weak-match {
     color: var(--scoreWeakMatchFg);
     background-color: var(--scoreWeakMatchBg);
-    border: 1px solid var(--scoreWeakMatchFg);
+    border: 1px solid var(--scoreWeakMatchBorder);
   }
 
   .character-kinks-block .character-kink.comparison-maybe,
@@ -1135,7 +1127,7 @@
   .infotag.weak-mismatch {
     color: var(--scoreWeakMismatchFg);
     background-color: var(--scoreWeakMismatchBg);
-    border: 1px solid var(--scoreWeakMismatchFg);
+    border: 1px solid var(--scoreWeakMismatchBorder);
   }
 
   .character-kinks-block .character-kink.comparison-no,
@@ -1143,51 +1135,55 @@
   .infotag.mismatch {
     color: var(--scoreMismatchFg);
     background-color: var(--scoreMismatchBg);
-    border: 1px solid var(--scoreMismatchFg);
+    border: 1px solid var(--scoreMismatchBorder);
   }
 
   .character-kinks-block .highlighting {
     .character-kink {
       &.comparison-favorite {
         background-color: var(--scoreFadedMatchBg);
-        border-color: var(--scoreFadedMatchFg);
+        border-color: var(--scoreMatchBorder);
 
         &.highlighted {
           background-color: var(--scoreMatchBg);
-          border-color: var(--scoreMatchFg);
+          border-color: var(--scoreMatchBorder);
         }
       }
 
       &.comparison-yes {
         background-color: var(--scoreWeakMatchBg);
-        border-color: var(--scoreWeakMatchFg);
+        border-color: var(--scoreWeakMatchBorder);
 
         &.highlighted {
           background-color: var(--scoreWeakMatchBg);
-          border-color: var(--scoreWeakMatchFg);
+          border-color: var(--scoreWeakMatchBorder);
         }
       }
 
       &.comparison-maybe {
         background-color: var(--scoreWeakMismatchBg);
-        border-color: var(--scoreWeakMismatchFg);
+        border-color: var(--scoreWeakMismatchBorder);
 
         &.highlighted {
           background-color: var(--scoreWeakMismatchBg);
-          border-color: var(--scoreWeakMismatchFg);
+          border-color: var(--scoreWeakMismatchBorder);
         }
       }
 
       &.comparison-no {
         background-color: var(--scoreMismatchBg);
-        border-color: var(--scoreMismatchFg);
+        border-color: var(--scoreMismatchBorder);
 
         &.highlighted {
           background-color: var(--scoreMismatchBg);
-          border-color: var(--scoreMismatchFg);
+          border-color: var(--scoreMismatchBorder);
         }
       }
     }
+  }
+
+  .character-kinks-block .character-kink .popover-header {
+    color: var(--bs-body-color);
   }
 
   .tab-count {

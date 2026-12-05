@@ -1,52 +1,42 @@
 $scoreTextMinContrastRatio: 3;
 
+$scorePerfectMatchBorder: null !default;
+$scoreMatchBorder: null !default;
+$scoreWeakMatchBorder: null !default;
+$scoreWeakMismatchBorder: null !default;
+$scoreMismatchBorder: null !default;
+
 $risingVariables: (
   scorePerfectMatchBg: #{$scorePerfectMatchBg},
-  scorePerfectMatchFg: #{color-contrast(
-      $scorePerfectMatchBg,
-      $min-contrast-ratio: $scoreTextMinContrastRatio
-    )},
+  scorePerfectMatchFg: #{$scorePerfectMatchFg},
+  scorePerfectMatchBorder: score-border(
+      $scorePerfectMatchBorder,
+      $scorePerfectMatchBg
+    ),
   scoreMatchBg: #{$scoreMatchBg},
-  scoreMatchFg: #{color-contrast(
-      $scoreMatchBg,
-      $min-contrast-ratio: $scoreTextMinContrastRatio
-    )},
+  scoreMatchFg: #{$scoreMatchFg},
+  scoreMatchBorder: score-border($scoreMatchBorder, $scoreMatchBg),
   scoreWeakMatchBg: #{$scoreWeakMatchBg},
-  scoreWeakMatchFg: #{color-contrast(
-      $scoreWeakMatchBg,
-      $min-contrast-ratio: $scoreTextMinContrastRatio
-    )},
+  scoreWeakMatchFg: #{$scoreWeakMatchFg},
+  scoreWeakMatchBorder: score-border($scoreWeakMatchBorder, $scoreWeakMatchBg),
   scoreWeakMismatchBg: #{$scoreWeakMismatchBg},
-  scoreWeakMismatchFg: #{color-contrast(
-      $scoreWeakMismatchBg,
-      $min-contrast-ratio: $scoreTextMinContrastRatio
-    )},
+  scoreWeakMismatchFg: #{$scoreWeakMismatchFg},
+  scoreWeakMismatchBorder: score-border(
+      $scoreWeakMismatchBorder,
+      $scoreWeakMismatchBg
+    ),
   scoreMismatchBg: #{$scoreMismatchBg},
-  scoreMismatchFg: #{color-contrast(
-      $scoreMismatchBg,
-      $min-contrast-ratio: $scoreTextMinContrastRatio
-    )},
+  scoreMismatchFg: #{$scoreMismatchFg},
+  scoreMismatchBorder: score-border($scoreMismatchBorder, $scoreMismatchBg),
   scoreTitleColor: #{$scoreTitleColor},
   scoreMinimizeButtonFg: #{$scoreMinimizeButtonFg},
   scoreMinimizeButtonBg: #{$scoreMinimizeButtonBg},
   scoreReportBg: #{$scoreReportBg},
 
-  scoreMatchBgFaint: change-color(
-      $color: $scoreMatchBg,
-      $alpha: 0.25
-    ),
-  scoreWeakMatchBgFaint: change-color(
-      $color: $scoreWeakMatchBg,
-      $alpha: 0.25
-    ),
-  scoreWeakMismatchBgFaint: change-color(
-      $color: $scoreWeakMismatchBg,
-      $alpha: 0.25
-    ),
-  scoreMismatchBgFaint: change-color(
-      $color: $scoreMismatchBg,
-      $alpha: 0.25
-    ),
+  scoreMatchBgFaint: #{$scoreFadedMatchBg},
+  scoreWeakMatchBgFaint: #{$scoreFadedWeakMatchBg},
+  scoreWeakMismatchBgFaint: #{$scoreFadedWeakMismatchBg},
+  scoreMismatchBgFaint: #{$scoreFadedMismatchBg},
   scoreFadedPerfectMatchBg: #{$scoreFadedPerfectMatchBg},
   scoreFadedPerfectMatchFg: #{$scoreFadedPerfectMatchFg},
   scoreFadedMatchBg: #{$scoreFadedMatchBg},

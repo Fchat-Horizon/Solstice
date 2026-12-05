@@ -22,6 +22,7 @@
 @import '~bootstrap/scss/progress';
 @import '~bootstrap/scss/list-group';
 @import '~bootstrap/scss/close';
+@import '~bootstrap/scss/toasts';
 @import '~bootstrap/scss/modal';
 @import '~bootstrap/scss/popover';
 @import '~bootstrap/scss/badge';
@@ -30,44 +31,59 @@
 @import '~bootstrap/scss/utilities';
 @import '~bootstrap/scss/utilities/api';
 @import '~bootstrap/scss/helpers/color-bg';
+@import '~bootstrap/scss/helpers/colored-links';
+@import '~bootstrap/scss/helpers/text-truncation';
 
-$scorePerfectMatchBg: rgb(0, 173, 173) !default;
-$scorePerfectMatchFg: rgb(29, 154, 154) !default;
-$scoreMatchBg: rgb(0, 142, 0) !default;
-$scoreMatchFg: rgb(0, 113, 0) !default;
-$scoreWeakMatchBg: rgb(0, 80, 0) !default;
-$scoreWeakMatchFg: rgb(0, 64, 0) !default;
-$scoreWeakMismatchBg: rgb(214, 146, 43) !default;
-$scoreWeakMismatchFg: rgb(142, 126, 0) !default;
-$scoreMismatchBg: rgb(171, 0, 0) !default;
-$scoreMismatchFg: rgb(128, 0, 0) !default;
-$scoreTitleColor: white !default;
+$scorePerfectMatchBg: $teal-400 !default;
+//poor contrast. I don't give a fuck.
+$scorePerfectMatchFg: #d2f4ea !default;
+$scoreMatchBg: var(--bs-info-border-subtle) !default;
+$scoreMatchFg: var(--bs-info-text-emphasis) !default;
+$scoreWeakMatchBg: var(--bs-success-border-subtle) !default;
+$scoreWeakMatchFg: var(--bs-success-text-emphasis) !default;
+$scoreWeakMismatchBg: var(--bs-warning-border-subtle) !default;
+$scoreWeakMismatchFg: var(--bs-warning-text-emphasis) !default;
+$scoreMismatchBg: var(--bs-danger-border-subtle) !default;
+$scoreMismatchFg: var(--bs-danger-text-emphasis) !default;
+$scoreTitleColor: var(--bs-body-color) !default;
 $scoreMinimizeButtonFg: rgba(255, 255, 255, 0.7) !default;
 $scoreMinimizeButtonBg: rgba(0, 0, 0, 0.2) !default;
 $scoreReportBg: rgba(0, 0, 0, 0.2) !default;
 
-$scoreFadedPerfectMatchBg: color.scale(
-  $scorePerfectMatchBg,
-  $alpha: -60%
-) !default;
-$scoreFadedPerfectMatchFg: color.scale(
-  $scorePerfectMatchFg,
-  $alpha: -60%
-) !default;
-$scoreFadedMatchBg: color.scale($scoreMatchBg, $alpha: -60%) !default;
-$scoreFadedMatchFg: color.scale($scoreMatchFg, $alpha: -60%) !default;
-$scoreFadedWeakMatchBg: color.scale($scoreWeakMatchBg, $alpha: -60%) !default;
-$scoreFadedWeakMatchFg: color.scale($scoreWeakMatchFg, $alpha: -60%) !default;
-$scoreFadedWeakMismatchBg: color.scale(
-  $scoreWeakMismatchBg,
-  $alpha: -60%
-) !default;
-$scoreFadedWeakMismatchFg: color.scale(
-  $scoreWeakMismatchFg,
-  $alpha: -60%
-) !default;
-$scoreFadedMismatchBg: color.scale($scoreMismatchBg, $alpha: -60%) !default;
-$scoreFadedMismatchFg: color.scale($scoreMismatchFg, $alpha: -60%) !default;
+$scoreFadedPerfectMatchBg: color-mix(
+  in srgb,
+  #{$scorePerfectMatchBg} 40%,
+  transparent
+);
+$scoreFadedPerfectMatchFg: color-mix(
+  in srgb,
+  #{$scorePerfectMatchFg} 40%,
+  transparent
+);
+$scoreFadedMatchBg: color-mix(in srgb, #{$scoreMatchBg} 40%, transparent);
+$scoreFadedMatchFg: color-mix(in srgb, #{$scoreMatchFg} 40%, transparent);
+$scoreFadedWeakMatchBg: color-mix(
+  in srgb,
+  #{$scoreWeakMatchBg} 40%,
+  transparent
+);
+$scoreFadedWeakMatchFg: color-mix(
+  in srgb,
+  #{$scoreWeakMatchFg} 40%,
+  transparent
+);
+$scoreFadedWeakMismatchBg: color-mix(
+  in srgb,
+  #{$scoreWeakMismatchBg} 40%,
+  transparent
+);
+$scoreFadedWeakMismatchFg: color-mix(
+  in srgb,
+  #{$scoreWeakMismatchFg} 40%,
+  transparent
+);
+$scoreFadedMismatchBg: color-mix(in srgb, #{$scoreMismatchBg} 40%, transparent);
+$scoreFadedMismatchFg: color-mix(in srgb, #{$scoreMismatchFg} 40%, transparent);
 
 $scoreStandoutMatchBorderColor: #048a04 !default;
 $scoreStandoutMatchBgColor: rgba(0, 110, 0, 0.47) !default;
@@ -152,7 +168,7 @@ $selection-color: color-contrast($primary);
 
 .nav-pills .nav-link.active,
 .nav-pills .show > .nav-link,
-.quick-jump-result.selected {
+.quick-jump-result.active {
   color: color-contrast($primary);
 }
 
@@ -184,12 +200,126 @@ $selection-color: color-contrast($primary);
   }
 }
 
+$legacyScorePerfectMatchBg: rgb(0, 173, 173) !default;
+$legacyScorePerfectMatchFg: rgb(29, 154, 154) !default;
+$legacyScoreMatchBg: rgb(0, 142, 0) !default;
+$legacyScoreWeakMatchBg: rgb(0, 80, 0) !default;
+$legacyScoreWeakMatchFg: rgb(0, 64, 0) !default;
+$legacyScoreWeakMismatchBg: rgb(152, 134, 0) !default;
+$legacyScoreWeakMismatchFg: rgb(142, 126, 0) !default;
+$legacyScoreMismatchBg: rgb(171, 0, 0) !default;
+$legacyScoreMismatchFg: rgb(128, 0, 0) !default;
+
+@function high-contrast-great-bg() {
+  @if color.alpha($legacyScoreMatchBg) < 1 {
+    @return rgba(0, 140, 230, color.alpha($legacyScoreMatchBg));
+  }
+  @return rgb(90, 170, 230);
+}
+
+$highContrastGreatBg: high-contrast-great-bg();
+
+@function high-contrast-no-bg() {
+  @if color.alpha($legacyScoreMismatchBg) < 1 {
+    @return $legacyScoreMismatchBg;
+  }
+  @return #b10502;
+}
+
+$highContrastNoBg: high-contrast-no-bg();
+
+.horizonHighContrastMatcher {
+  --scorePerfectMatchBg: #{$legacyScorePerfectMatchBg};
+  --scorePerfectMatchFg: #{color-contrast(
+      opaque($body-bg, $legacyScorePerfectMatchBg),
+      #000,
+      #fff
+    )};
+  --scorePerfectMatchBorder: #{$legacyScorePerfectMatchFg};
+  --scoreMatchBg: #{$highContrastGreatBg};
+  --scoreMatchFg: #{color-contrast(
+      opaque($body-bg, $highContrastGreatBg),
+      #000,
+      #fff
+    )};
+  --scoreMatchBorder: #{shade-color(
+      opaque($body-bg, $highContrastGreatBg),
+      20%
+    )};
+  --scoreWeakMatchBg: #{$legacyScoreWeakMatchBg};
+  --scoreWeakMatchFg: #{color-contrast(
+      opaque($body-bg, $legacyScoreWeakMatchBg),
+      #000,
+      #fff
+    )};
+  --scoreWeakMatchBorder: #{$legacyScoreWeakMatchFg};
+  --scoreWeakMismatchBg: #{$legacyScoreWeakMismatchBg};
+  --scoreWeakMismatchFg: #{color-contrast(
+      opaque($body-bg, $legacyScoreWeakMismatchBg),
+      #000,
+      #fff
+    )};
+  --scoreWeakMismatchBorder: #{$legacyScoreWeakMismatchFg};
+  --scoreMismatchBg: #{$highContrastNoBg};
+  --scoreMismatchFg: #{color-contrast(
+      opaque($body-bg, $highContrastNoBg),
+      #000,
+      #fff
+    )};
+  --scoreMismatchBorder: #{if(
+      color.alpha($legacyScoreMismatchBg) < 1,
+      $legacyScoreMismatchFg,
+      shade-color($highContrastNoBg, 20%)
+    )};
+
+  --scoreMatchBgFaint: #{color-mix(
+      in srgb,
+      $highContrastGreatBg 25%,
+      transparent
+    )};
+  --scoreWeakMatchBgFaint: #{color-mix(
+      in srgb,
+      $legacyScoreWeakMatchBg 25%,
+      transparent
+    )};
+  --scoreWeakMismatchBgFaint: #{color-mix(
+      in srgb,
+      $legacyScoreWeakMismatchBg 25%,
+      transparent
+    )};
+  --scoreMismatchBgFaint: #{color-mix(
+      in srgb,
+      $highContrastNoBg 25%,
+      transparent
+    )};
+  --scoreFadedMatchBg: #{color-mix(
+      in srgb,
+      $highContrastGreatBg 40%,
+      transparent
+    )};
+  --scoreFadedWeakMatchBg: #{color-mix(
+      in srgb,
+      $legacyScoreWeakMatchBg 40%,
+      transparent
+    )};
+  --scoreFadedWeakMismatchBg: #{color-mix(
+      in srgb,
+      $legacyScoreWeakMismatchBg 40%,
+      transparent
+    )};
+  --scoreFadedMismatchBg: #{color-mix(
+      in srgb,
+      $highContrastNoBg 40%,
+      transparent
+    )};
+}
+
 .horizonHighContrast {
   --bs-border-color: var(--bs-body-color);
   --bs-border-color-translucent: var(--bs-border-color);
 }
 
-div#page:not(.platform-darwin) * {
+:is(.platform-win32, .platform-linux) * {
   &::-webkit-scrollbar-track {
     --horizon-scrollbar-track-box-shadow: inset 0 0 8px var(--bs-border-color);
     --horizon-scrollbar-track-border-radius: 10px;
@@ -236,7 +366,7 @@ div#page:not(.platform-darwin) * {
   }
 }
 
-div#page:not(.platform-darwin) .hidden-scrollbar {
+:is(.platform-win32, .platform-linux) .hidden-scrollbar {
   --horizon-scrollbar-hidden-width: 8px;
   overflow-y: scroll;
   &::-webkit-scrollbar-thumb {

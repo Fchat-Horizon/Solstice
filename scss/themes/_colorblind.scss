@@ -1,15 +1,21 @@
 @use 'sass:color';
 
 $scorePerfectMatchBg: #e467b8;
-$scorePerfectMatchFg: #e467b8;
+$scorePerfectMatchFg: color-contrast($scorePerfectMatchBg, $black, $white);
 $scoreMatchBg: #6aa7ee;
-$scoreMatchFg: #317bd0;
+$scoreMatchFg: color-contrast($scoreMatchBg, $black, $white);
 $scoreWeakMatchBg: #38db06;
-$scoreWeakMatchFg: #38db06;
+$scoreWeakMatchFg: color-contrast($scoreWeakMatchBg, $black, $white);
 $scoreWeakMismatchBg: #d1d0d0;
-$scoreWeakMismatchFg: #d1d0d0;
+$scoreWeakMismatchFg: color-contrast($scoreWeakMismatchBg, $black, $white);
 $scoreMismatchBg: #ab0000;
-$scoreMismatchFg: #ab0000;
+$scoreMismatchFg: color-contrast($scoreMismatchBg, $black, $white);
+
+$scorePerfectMatchBorder: null;
+$scoreMatchBorder: null;
+$scoreWeakMatchBorder: null;
+$scoreWeakMismatchBorder: null;
+$scoreMismatchBorder: null;
 
 $scoreStandoutMatchBorderColor: #317bd0;
 $scoreStandoutMatchBgColor: rgba(49, 123, 208, 0.47);
@@ -27,7 +33,7 @@ $cvd-light-theme: color.lightness($body-bg) > 50%;
 $red-green-genders: if(
   $cvd-light-theme,
   (
-    'shemale': #8b2500,
+    'shemale': #868b00,
     'herm': #6f3ac7,
     'none': $gray-500,
     'female': #8e0e56,
@@ -40,9 +46,9 @@ $red-green-genders: if(
     'shemale': #f0e442,
     'herm': #d55e00,
     'none': $gray-500,
-    'female': #efa8ce,
-    'male': #56b4e9,
-    'male-herm': #2e86d1,
+    'female': #db7093,
+    'male': #2e86d1,
+    'male-herm': #6495ed,
     'transgender': #e69f00,
     'cunt-boy': #0ac48a
   )
@@ -72,30 +78,6 @@ $blue-yellow-genders: if(
   )
 );
 
-$achromatic-genders: if(
-  $cvd-light-theme,
-  (
-    'shemale': #252525,
-    'herm': #4d4d4d,
-    'none': #737373,
-    'female': #737373,
-    'male': #a6a6a6,
-    'male-herm': #bdbdbd,
-    'transgender': #d9d9d9,
-    'cunt-boy': #f0f0f0
-  ),
-  (
-    'shemale': #f0f0f0,
-    'herm': #d9d9d9,
-    'none': #bdbdbd,
-    'female': #bdbdbd,
-    'male': #a6a6a6,
-    'male-herm': #737373,
-    'transgender': #4d4d4d,
-    'cunt-boy': #252525
-  )
-);
-
 @mixin gender-colors($genders) {
   @each $gender, $color in $genders {
     .gender-#{$gender},
@@ -117,20 +99,12 @@ $achromatic-genders: if(
 @include gender-colors($red-green-genders);
 
 &.colorblind-protanopia,
-&.colorblind-protanomaly,
-&.colorblind-deuteranopia,
-&.colorblind-deuteranomaly {
+&.colorblind-deuteranopia {
   @include gender-colors($red-green-genders);
 }
 
-&.colorblind-tritanopia,
-&.colorblind-tritanomaly {
+&.colorblind-tritanopia {
   @include gender-colors($blue-yellow-genders);
-}
-
-&.colorblind-achromatopsia,
-&.colorblind-achromatomaly {
-  @include gender-colors($achromatic-genders);
 }
 
 // Highlights normally derive from the theme's green $success, the hue R/G
@@ -197,6 +171,31 @@ $achromatic-highlight-accent: if($cvd-light-theme, #252525, #f0f0f0);
   .layout-modern
   .message.message-modern.message-highlight {
   border-left-color: $achromatic-highlight-accent;
+}
+
+&.colorblind-achromatopsia .character-kink {
+  > .kink-name::before {
+    font-family: 'Font Awesome 7 Free';
+    font-weight: 900;
+    font-style: normal;
+    margin-right: 0.25rem;
+  }
+
+  &.comparison-favorite > .kink-name::before {
+    content: '\f004'; // fa-heart
+  }
+
+  &.comparison-yes > .kink-name::before {
+    content: '\f164'; // fa-thumbs-up
+  }
+
+  &.comparison-maybe > .kink-name::before {
+    content: '\f059'; // fa-question-circle
+  }
+
+  &.comparison-no > .kink-name::before {
+    content: '\f7a9'; // fa-heart-broken
+  }
 }
 
 .last-read {
