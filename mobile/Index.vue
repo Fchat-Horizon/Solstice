@@ -152,6 +152,8 @@
                     vanillaGenderColors: !!settings.horizonVanillaGenderColors,
                     'force-reduced-motion': !!settings.reducedMotion,
                     horizonHighContrast: !!settings.horizonHighContrast,
+                    horizonHighContrastMatcher: !colorblindActive
+                        && (!!settings.horizonHighContrast || !!settings.horizonHighContrastMatcher),
                     bbcodeGlow: !!settings.horizonBbcodeGlow,
                 };
             },
