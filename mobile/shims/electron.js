@@ -27,17 +27,11 @@ module.exports = {
         getLocale: () => 'en-GB',
         getPath: () => '/',
         getVersion: () => '',
-        getLocaleCountryCode: () => '',
     },
-    shell: { openExternal: noop, openPath: noop },
-    clipboard: { writeText: noop, readText: () => '' },
     ipcRenderer: {
         on: (channel, fn) => {
             if (!rendererListeners[channel]) rendererListeners[channel] = new Set();
             rendererListeners[channel].add(fn);
-        },
-        removeListener: (channel, fn) => {
-            if (rendererListeners[channel]) rendererListeners[channel].delete(fn);
         },
         send: (channel, ...args) => {
             if (channel === 'general-settings-update' && window.__setGeneralSettings) {

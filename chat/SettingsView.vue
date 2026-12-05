@@ -61,7 +61,10 @@
             selectedTab !== 'app.notifications' &&
             selectedTab !== 'app.behavior' &&
             selectedTab !== 'app.accessibility' &&
-            selectedTab !== 'app.advanced'
+            selectedTab !== 'app.advanced' &&
+            selectedTab !== 'import.main' &&
+            selectedTab !== 'profiles.hiddenAds' &&
+            selectedTab !== 'profiles.ignoredList'
           "
         >
           <tabs
@@ -85,22 +88,14 @@
               but we also don't fill this menu dynamically yet so this will have to do for now.
           -->
           <template v-if="selectedTab !== 'profiles.smartFilters'">
-            <div class="warning" v-if="settingsMode === '0'">
-              <h5>{{ l('warning.info') }}</h5>
-              <div>
-                {{ l('settings.mode.global') }}
-              </div>
-            </div>
-
-            <div class="warning" v-else>
-              <h5>{{ l('warning.info') }}</h5>
-              <div>
-                {{
-                  l('settings.mode.character', {
-                    characterName: currentCharacter || ''
-                  })
-                }}
-              </div>
+            <div class="alert alert-secondary">
+              {{
+                settingsMode === '0'
+                  ? l('settings.mode.global')
+                  : l('settings.mode.character', {
+                      characterName: currentCharacter || ''
+                    })
+              }}
             </div>
           </template>
         </div>
@@ -379,42 +374,45 @@
                 </filterable-select>
               </label>
             </div>
-            <div class="mb-3" v-else>
-              <label
-                class="control-label"
-                for="themeSyncLight"
-                style="width: 24ch"
-              >
-                {{ l('settings.theme.app.light') }}
-                <filterable-select
-                  v-model="generalSettings.themeSyncLight"
-                  :options="availableThemes"
-                  :placeholder="l('filter')"
-                  :title="l('settings.theme')"
+            <div class="mb-3 p-2 d-flex flex-wrap gap-3" v-else>
+              <div>
+                <label
+                  class="control-label"
+                  for="themeSyncLight"
+                  style="width: 24ch"
                 >
-                  <template v-slot="s">
-                    {{ capitalizeThemeName(s.option) }}
-                  </template>
-                </filterable-select>
-              </label>
-
-              <label
-                class="control-label"
-                for="themeSyncDark"
-                style="width: 24ch"
-              >
-                {{ l('settings.theme.app.dark') }}
-                <filterable-select
-                  v-model="generalSettings.themeSyncDark"
-                  :options="availableThemes"
-                  :placeholder="l('filter')"
-                  :title="l('settings.theme')"
+                  {{ l('settings.theme.app.light') }}
+                  <filterable-select
+                    v-model="generalSettings.themeSyncLight"
+                    :options="availableThemes"
+                    :placeholder="l('filter')"
+                    :title="l('settings.theme')"
+                  >
+                    <template v-slot="s">
+                      {{ capitalizeThemeName(s.option) }}
+                    </template>
+                  </filterable-select>
+                </label>
+              </div>
+              <div>
+                <label
+                  class="control-label"
+                  for="themeSyncDark"
+                  style="width: 24ch"
                 >
-                  <template v-slot="s">
-                    {{ capitalizeThemeName(s.option) }}
-                  </template>
-                </filterable-select>
-              </label>
+                  {{ l('settings.theme.app.dark') }}
+                  <filterable-select
+                    v-model="generalSettings.themeSyncDark"
+                    :options="availableThemes"
+                    :placeholder="l('filter')"
+                    :title="l('settings.theme')"
+                  >
+                    <template v-slot="s">
+                      {{ capitalizeThemeName(s.option) }}
+                    </template>
+                  </filterable-select>
+                </label>
+              </div>
             </div>
 
             <h5>
@@ -678,7 +676,7 @@
           </div>
 
           <div v-show="selectedTab === 'app.behavior'">
-            <h5>{{ l('user.profile') }}</h5>
+            <h5>{{ l('settings.profile.viewer') }}</h5>
             <div class="mb-3">
               <div class="d-flex p-2 justify-content-between align-items-start">
                 <div class="w-50">
@@ -763,7 +761,7 @@
               </div>
             </div>
 
-            <div class="mb-3">
+            <div class="mb-3" v-if="generalSettings.profileViewer">
               <div class="d-flex p-2 justify-content-between align-items-start">
                 <div class="w-50">
                   <label class="control-label" for="horizonForceAsciiProfiles">
@@ -775,8 +773,38 @@
                 </div>
                 <settings-checkbox
                   v-model="generalSettings.horizonForceAsciiProfiles"
-                  :disabled="!generalSettings.profileViewer"
                   name="horizonForceAsciiProfiles"
+                ></settings-checkbox>
+              </div>
+            </div>
+
+            <div class="mb-3" v-if="generalSettings.profileViewer">
+              <div class="d-flex p-2 justify-content-between align-items-start">
+                <div class="w-50">
+                  <label class="control-label" for="risingAutoCompareKinks">
+                    {{ l('settings.profile.autoCompareKinks') }}
+                  </label>
+                </div>
+                <settings-checkbox
+                  v-model="generalSettings.risingAutoCompareKinks"
+                  name="risingAutoCompareKinks"
+                ></settings-checkbox>
+              </div>
+            </div>
+
+            <div class="mb-3" v-if="generalSettings.profileViewer">
+              <div class="d-flex p-2 justify-content-between align-items-start">
+                <div class="w-50">
+                  <label
+                    class="control-label"
+                    for="risingAutoExpandCustomKinks"
+                  >
+                    {{ l('settings.profile.autoExpandCustoms') }}
+                  </label>
+                </div>
+                <settings-checkbox
+                  v-model="generalSettings.risingAutoExpandCustomKinks"
+                  name="risingAutoExpandCustomKinks"
                 ></settings-checkbox>
               </div>
             </div>
@@ -975,7 +1003,35 @@
                   ></settings-checkbox>
                 </div>
 
-                <div class="mb-3">
+                <div
+                  class="d-flex p-2 justify-content-between align-items-start"
+                >
+                  <div class="w-50">
+                    <label
+                      class="control-label"
+                      for="horizonHighContrastMatcher"
+                    >
+                      {{ l('settings.horizonHighContrastMatcher') }}
+                    </label>
+                    <div
+                      v-if="highContrastMatcherLocked"
+                      class="form-text text-muted"
+                    >
+                      {{ l('settings.horizonHighContrastMatcher.locked') }}
+                    </div>
+                  </div>
+                  <settings-checkbox
+                    :value="
+                      highContrastMatcherLocked ||
+                      generalSettings.horizonHighContrastMatcher
+                    "
+                    @input="generalSettings.horizonHighContrastMatcher = $event"
+                    :disabled="highContrastMatcherLocked"
+                    name="horizonHighContrastMatcher"
+                  ></settings-checkbox>
+                </div>
+
+                <div class="mb-3 p-2">
                   <label class="control-label" for="horizonColorblindMode">
                     {{ l('settings.colorblindMode') }}
                     <select
@@ -989,27 +1045,27 @@
                       <option value="protanopia">
                         {{ l('settings.colorblindMode.protanopia') }}
                       </option>
-                      <option value="protanomaly">
+                      <!-- <option value="protanomaly">
                         {{ l('settings.colorblindMode.protanomaly') }}
-                      </option>
+                      </option> -->
                       <option value="deuteranopia">
                         {{ l('settings.colorblindMode.deuteranopia') }}
                       </option>
-                      <option value="deuteranomaly">
+                      <!-- <option value="deuteranomaly">
                         {{ l('settings.colorblindMode.deuteranomaly') }}
-                      </option>
+                      </option> -->
                       <option value="tritanopia">
                         {{ l('settings.colorblindMode.tritanopia') }}
                       </option>
-                      <option value="tritanomaly">
+                      <!-- <option value="tritanomaly">
                         {{ l('settings.colorblindMode.tritanomaly') }}
-                      </option>
+                      </option> -->
                       <option value="achromatopsia">
                         {{ l('settings.colorblindMode.achromatopsia') }}
                       </option>
-                      <option value="achromatomaly">
+                      <!-- <option value="achromatomaly">
                         {{ l('settings.colorblindMode.achromatomaly') }}
-                      </option>
+                      </option> -->
                     </select>
                   </label>
                 </div>
@@ -1211,9 +1267,9 @@
                     <label class="control-label" for="alwaysOpenIncognito">
                       {{ l('settings.alwaysOpenIncognito') }}
                     </label>
-                    <small class="form-text text-muted">{{
-                      l('settings.alwaysOpenIncognito.help')
-                    }}</small>
+                    <div class="form-text text-muted">
+                      {{ l('settings.alwaysOpenIncognito.help') }}
+                    </div>
                   </div>
                   <settings-checkbox
                     v-model="generalSettings.horizonAlwaysOpenIncognito"
@@ -1296,16 +1352,19 @@
             <div class="mb-3 p-2">
               <settings-array
                 id="disallowedTags"
-                v-model="settings.disallowedTags"
                 :placeholder="
                   l('settings.disallowedTags.placeholder', { tagName: 'eicon' })
                 "
                 :globalValue="settings.disallowedTags"
                 :overrideValue="characterOverrides.disallowedTags"
+                :excludedValue="globalExclusions.disallowedTags ?? []"
                 :usingGlobal="isUsingGlobal()"
                 @update:globalValue="settings.disallowedTags = $event"
                 @update:overrideValue="
                   $set(characterOverrides, 'disallowedTags', $event)
+                "
+                @update:excludedValue="
+                  $set(globalExclusions, 'disallowedTags', $event)
                 "
                 :name="l('settings.disallowedTags')"
               />
@@ -1408,7 +1467,7 @@
               <label class="control-label" for="idleTimer">{{
                 l('settings.idleTimer')
               }}</label>
-              <settings-input
+              <settings-number
                 id="idleTimer"
                 type="number"
                 :globalValue="settings.idleTimer"
@@ -1475,6 +1534,7 @@
               :overrideValue="characterOverrides.hideNonCharacterFriends"
               :usingGlobal="isUsingGlobal()"
               name="hideNonCharacterFriends"
+              :disabled="!effectiveShowPerCharacterFriends"
               @update:globalValue="settings.hideNonCharacterFriends = $event"
               @update:overrideValue="
                 $set(characterOverrides, 'hideNonCharacterFriends', $event)
@@ -1558,7 +1618,7 @@
               >
                 {{ l('settings.horizonSaveDraftMessagesToDiskTimer') }}
               </label>
-              <settings-input
+              <settings-number
                 id="horizonSaveDraftMessagesToDiskTimer"
                 type="number"
                 :globalValue="settings.horizonSaveDraftMessagesToDiskTimer"
@@ -1615,7 +1675,7 @@
               <label class="control-label" for="fontSize">{{
                 l('settings.experimental', { name: l('settings.fontSize') })
               }}</label>
-              <settings-input
+              <settings-number
                 id="fontSize"
                 type="number"
                 :globalValue="settings.fontSize"
@@ -1662,6 +1722,7 @@
               :overrideValue="characterOverrides.risingShowHighQualityPortraits"
               :usingGlobal="isUsingGlobal()"
               name="risingShowHighQualityPortraits"
+              :disabled="!effectiveShowAvatars"
               @update:globalValue="
                 settings.risingShowHighQualityPortraits = $event
               "
@@ -1721,6 +1782,7 @@
               }}</small>
             </div>
             <settings-override
+              v-if="effectiveChatLayoutMode === 'modern'"
               :label="l('settings.messageGrouping')"
               :description="l('settings.messageGrouping.description')"
               :globalValue="settings.messageGrouping"
@@ -1910,13 +1972,16 @@
             <div class="mb-3 p-2">
               <settings-array
                 id="highlightWords"
-                v-model="settings.highlightWords"
                 :globalValue="settings.highlightWords"
                 :overrideValue="characterOverrides.highlightWords"
+                :excludedValue="globalExclusions.highlightWords ?? []"
                 :usingGlobal="isUsingGlobal()"
                 @update:globalValue="settings.highlightWords = $event"
                 @update:overrideValue="
                   $set(characterOverrides, 'highlightWords', $event)
+                "
+                @update:excludedValue="
+                  $set(globalExclusions, 'highlightWords', $event)
                 "
                 :name="l('settings.highlightWords')"
               />
@@ -1924,13 +1989,16 @@
             <div class="mb-3 p-2">
               <settings-array
                 id="horizonHighlightUsers"
-                v-model="settings.horizonHighlightUsers"
                 :globalValue="settings.horizonHighlightUsers"
                 :overrideValue="characterOverrides.horizonHighlightUsers"
+                :excludedValue="globalExclusions.horizonHighlightUsers ?? []"
                 :usingGlobal="isUsingGlobal()"
                 @update:globalValue="settings.horizonHighlightUsers = $event"
                 @update:overrideValue="
                   $set(characterOverrides, 'horizonHighlightUsers', $event)
+                "
+                @update:excludedValue="
+                  $set(globalExclusions, 'horizonHighlightUsers', $event)
                 "
                 :name="l('settings.highlightUsers')"
               />
@@ -2090,39 +2158,13 @@
             />
           </div>
 
-          <div v-show="selectedTab === 'profiles.viewer'">
-            <h5>{{ l('settings.profile.viewer') }}</h5>
-
-            <settings-override
-              :globalValue="settings.risingAutoCompareKinks"
-              :overrideValue="characterOverrides.risingAutoCompareKinks"
-              :usingGlobal="isUsingGlobal()"
-              :label="l('settings.profile.autoCompareKinks')"
-              name="risingAutoCompareKinks"
-              @update:globalValue="settings.risingAutoCompareKinks = $event"
-              @update:overrideValue="
-                $set(characterOverrides, 'risingAutoCompareKinks', $event)
-              "
-            />
-
-            <settings-override
-              :globalValue="settings.risingAutoExpandCustomKinks"
-              :overrideValue="characterOverrides.risingAutoExpandCustomKinks"
-              :usingGlobal="isUsingGlobal()"
-              :label="l('settings.profile.autoExpandCustoms')"
-              name="risingAutoExpandCustomKinks"
-              @update:globalValue="
-                settings.risingAutoExpandCustomKinks = $event
-              "
-              @update:overrideValue="
-                $set(characterOverrides, 'risingAutoExpandCustomKinks', $event)
-              "
-            />
-          </div>
-
           <div v-show="selectedTab === 'profiles.ignoredList'">
             <h5>{{ l('settings.profile.ignoredList') }}</h5>
-            <div class="mb-3 p-2">
+            <div
+              class="mb-3 p-2"
+              @click="forwardUserMenuEvent"
+              @contextmenu="forwardUserMenuEvent"
+            >
               <template v-if="ignored.length">
                 <div v-for="user in ignored">
                   <span
@@ -2411,30 +2453,133 @@
           </div>
 
           <div v-show="selectedTab === 'import.main'">
-            <div style="display: flex; padding-top: 10px">
-              <select
-                id="import"
-                class="form-select"
-                v-model="importCharacter"
-                style="flex: 1; margin-right: 10px"
-              >
-                <option value="">
-                  {{ l('settings.import.selectCharacter') }}
-                </option>
-                <option
-                  v-for="character in availableImports"
-                  :value="character"
+            <div v-if="currentCharacter.length > 0">
+              <div style="display: flex; padding-top: 10px">
+                <select
+                  id="import"
+                  class="form-select"
+                  v-model="importCharacter"
+                  style="flex: 1; margin-right: 10px"
                 >
-                  {{ character }}
-                </option>
-              </select>
-              <button
-                class="btn btn-secondary"
-                @click="doImport"
-                :disabled="!importCharacter"
-              >
-                {{ l('settings.import') }}
-              </button>
+                  <option value="">
+                    {{ l('settings.import.selectCharacter') }}
+                  </option>
+                  <option
+                    v-for="character in availableImports"
+                    :value="character"
+                  >
+                    {{ character }}
+                  </option>
+                </select>
+                <button
+                  class="btn btn-primary"
+                  @click="doImport"
+                  :disabled="
+                    !importCharacter ||
+                    (!someImportTypesSelected && !allImportTypesSelected)
+                  "
+                >
+                  {{ l('settings.import') }}
+                </button>
+              </div>
+              <div class="m-3">
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="ard-all-channels"
+                    :checked="allImportTypesSelected"
+                    :indeterminate.prop="
+                      someImportTypesSelected && !allImportTypesSelected
+                    "
+                    @change="selectAllImportTypes($event)"
+                  />
+                  <label class="form-check-label" for="ard-all-channels">
+                    <i>{{ l('admgr.channels.selectAll') }}</i>
+                  </label>
+                </div>
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="importOverride"
+                    v-model="importSettings.settings"
+                  />
+                  <label class="form-check-label" for="importOverride">
+                    {{ l('settings.copyField.settings') }}
+                  </label>
+                </div>
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="importOverrideChannelGroups"
+                    v-model="importSettings.channelGroups"
+                  />
+                  <label
+                    class="form-check-label"
+                    for="importOverrideChannelGroups"
+                  >
+                    {{ l('settings.copyField.channelGroups') }}
+                  </label>
+                </div>
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="importOverrideFavoriteEicons"
+                    v-model="importSettings.favoriteEicons"
+                  />
+                  <label
+                    class="form-check-label"
+                    for="importOverrideFavoriteEicons"
+                  >
+                    {{ l('settings.copyField.favouriteEicons ') }}
+                  </label>
+                </div>
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="importOverrideAds"
+                    v-model="importSettings.ads"
+                  />
+                  <label class="form-check-label" for="importOverrideAds">
+                    {{ l('settings.copyField.ads') }}
+                  </label>
+                </div>
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="importOverrideHiddenUsers"
+                    v-model="importSettings.hiddenUsers"
+                  />
+                  <label
+                    class="form-check-label"
+                    for="importOverrideHiddenUsers"
+                  >
+                    {{ l('settings.copyField.hiddenUsers') }}
+                  </label>
+                </div>
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="importOverrideStatusHistory"
+                    v-model="importSettings.statusHistory"
+                  />
+                  <label
+                    class="form-check-label"
+                    for="importOverrideStatusHistory"
+                  >
+                    {{ l('settings.copyField.statusHistory') }}
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div v-else class="alert alert-warning" role="alert">
+              {{ l('settings.import.noCharacter') }}
             </div>
           </div>
         </div>
@@ -2453,7 +2598,7 @@
   import { BBCodeView } from '../bbcode/view';
   import FilterableSelect from '../components/FilterableSelect.vue';
   import SettingsOverride from '../components/settings/SettingsOverride.vue';
-  import SettingsInput from '../components/settings/SettingsInput.vue';
+  import SettingsNumber from '../components/settings/SettingsNumber.vue';
   import SettingsArray from '../components/settings/SettingsArray.vue';
   import SettingsCheckbox from '../components/settings/SettingsCheckbox.vue';
   import SettingsSelectOverride from '../components/settings/SettingsSelectOverride.vue';
@@ -2464,6 +2609,7 @@
   import {
     Settings as SettingsInterface,
     Character,
+    GlobalExclusions,
     PartialSettings
   } from './interfaces';
   import { GeneralSettings } from './general-settings';
@@ -2490,6 +2636,15 @@
     | { type: 'label'; label: string; iconClass?: string }
     | { type: 'divider' };
 
+  interface ImportSettings {
+    settings: boolean;
+    channelGroups: boolean;
+    favoriteEicons: boolean;
+    ads: boolean;
+    hiddenUsers: boolean;
+    statusHistory: boolean;
+  }
+
   export default CustomDialog.extend({
     components: {
       modal: Modal,
@@ -2501,7 +2656,7 @@
       'user-view': UserView,
       'virtual-list': VirtualList,
       'settings-override': SettingsOverride,
-      'settings-input': SettingsInput,
+      'settings-number': SettingsNumber,
       'settings-array': SettingsArray,
       'settings-checkbox': SettingsCheckbox,
       'settings-select-override': SettingsSelectOverride
@@ -2536,6 +2691,7 @@
         settingsMode: '0',
         importCharacter: '',
         characterOverrides: {} as PartialSettings,
+        globalExclusions: {} as GlobalExclusions,
         generalSettings: null as GeneralSettings | null,
         availableDisplayLanguages,
         spellcheckLanguages: [] as ReadonlyArray<SpellcheckLanguage>,
@@ -2551,7 +2707,16 @@
         currentSoundThemeDetails: null as any | null,
         liveVolumeMap: {} as { [sound: string]: number },
         soundListCollapsed: true as boolean,
-        soundPreviewAudio: null as HTMLAudioElement | null
+        soundPreviewAudio: null as HTMLAudioElement | null,
+        importSettings: {
+          settings: true,
+          channelGroups: true,
+          favoriteEicons: true,
+          ads: true,
+          conversationSettings: true,
+          hiddenUsers: true,
+          statusHistory: true
+        } as ImportSettings
       };
     },
     computed: {
@@ -2622,13 +2787,12 @@
             label: l('settings.tabs.profiles'),
             iconClass: 'fas fa-id-card'
           },
-          { id: 'profiles.hiddenAds', label: l('settings.tabs.hideAds') },
           { id: 'profiles.matching', label: l('settings.matching') },
           {
             id: 'profiles.smartFilters',
             label: l('settings.tabs.smartFilters')
           },
-          { id: 'profiles.viewer', label: l('settings.profile.viewer') },
+          { id: 'profiles.hiddenAds', label: l('settings.tabs.hideAds') },
           {
             id: 'profiles.ignoredList',
             label: l('settings.profile.ignoredList')
@@ -2660,6 +2824,13 @@
         if (current.tabs.length > 0) groups.push(current);
         return groups;
       },
+      highContrastMatcherLocked(): boolean {
+        const mode = this.generalSettings.horizonColorblindMode;
+        return (
+          !!this.generalSettings.horizonHighContrast ||
+          (mode !== undefined && mode !== 'none')
+        );
+      },
       currentCharacter(): string {
         return core.connection.character;
       },
@@ -2675,6 +2846,23 @@
         return this.isUsingGlobal()
           ? [{ value: '', label: l('settings.useDefaultTheme') }, ...options]
           : options;
+      },
+      effectiveChatLayoutMode(): string {
+        return this.isUsingGlobal()
+          ? this.settings.chatLayoutMode
+          : this.characterOverrides.chatLayoutMode ||
+              this.settings.chatLayoutMode;
+      },
+      effectiveShowAvatars(): boolean {
+        return this.isUsingGlobal()
+          ? this.settings.showAvatars
+          : (this.characterOverrides.showAvatars ?? this.settings.showAvatars);
+      },
+      effectiveShowPerCharacterFriends(): boolean {
+        return this.isUsingGlobal()
+          ? this.settings.showPerCharacterFriends
+          : (this.characterOverrides.showPerCharacterFriends ??
+              this.settings.showPerCharacterFriends);
       },
       activeRisingFilter(): SmartFilterSettings {
         return (
@@ -2703,6 +2891,13 @@
       },
       sortedLangs(): string[] {
         return this.spellcheckLanguages.map(language => language.code);
+      },
+      allImportTypesSelected(): boolean {
+        return Object.values(this.importSettings).every(x => x);
+      },
+      someImportTypesSelected(): boolean {
+        const values = Object.values(this.importSettings);
+        return values.some(x => x) && !values.every(x => x);
       }
     },
     watch: {
@@ -2786,13 +2981,14 @@
 
         console.log(this.availableThemes);
 
-        this.settings = { ...globalSettings };
+        this.settings = _.cloneDeep(globalSettings);
         await this.loadSelectedSoundThemeDetails();
         this.availableImports = (
           await core.settingsStore.getAvailableCharacters()
         ).filter(x => x !== core.connection.character);
 
-        this.characterOverrides = { ...core.state.characterSettings };
+        this.characterOverrides = _.cloneDeep(core.state.characterSettings);
+        this.globalExclusions = _.cloneDeep(core.state.globalExclusions);
       },
       async doImport(): Promise<void> {
         if (
@@ -2812,13 +3008,42 @@
           if (settings !== undefined)
             await core.settingsStore.set(key, settings);
         };
-        await importKey('settings');
-        await importKey('pinned');
-        await importKey('modes');
-        await importKey('conversationSettings');
-        await importKey('hiddenUsers');
-        await importKey('favoriteEIcons');
+        if (this.importSettings.settings) {
+          await importKey('settings');
+          await importKey('globalExclusions');
+          await importKey('modes');
+          await importKey('conversationSettings');
+        }
+        if (this.importSettings.channelGroups) {
+          await importKey('pinned');
+          await importKey('channelGroups');
+        }
+        if (this.importSettings.favoriteEicons) {
+          await importKey('favoriteEIcons');
+        }
+        if (this.importSettings.ads) {
+          await importKey('ads');
+        }
+        if (this.importSettings.hiddenUsers) {
+          await importKey('hiddenUsers');
+        }
+        if (this.importSettings.statusHistory) {
+          await importKey('statusHistory');
+        }
         core.connection.close(false);
+        (this.$refs['modal'] as InstanceType<typeof Modal>).hide();
+      },
+
+      selectAllImportTypes(event: Event): void {
+        const checked = (event.target as HTMLInputElement).checked;
+        for (const key of Object.keys(this.importSettings)) {
+          this.importSettings[key as keyof ImportSettings] = checked;
+        }
+      },
+      // The settings modal lives outside ChatView, so hand user clicks and
+      // right clicks to it for the user menu/profile handling.
+      forwardUserMenuEvent(event: MouseEvent): void {
+        EventBus.$emit('user-menu-event', { event });
       },
       unignore(character: string): void {
         core.connection.send('IGN', { action: 'delete', character });
@@ -2828,11 +3053,7 @@
       },
       async submit(): Promise<void> {
         await this.submitGeneralSettings();
-        if (this.settingsMode === '0') {
-          await this.submitGlobalSettings();
-          return;
-        }
-
+        await this.submitGlobalSettings();
         await this.submitCharacterOverrides();
       },
       async submitGeneralSettings(): Promise<void> {
@@ -2909,10 +3130,6 @@
         this.generalSettings.browserArgs = '%s';
       },
       async submitGlobalSettings(): Promise<void> {
-        const oldRisingFilter = JSON.parse(
-          JSON.stringify(core.state.settings.risingFilter)
-        );
-
         const minAge = this.getAsNumber(this.settings.risingFilter.minAge);
         const maxAge = this.getAsNumber(this.settings.risingFilter.maxAge);
 
@@ -2955,7 +3172,7 @@
         newSettings.risingCharacterTheme = newSettings.risingCharacterTheme
           ? newSettings.risingCharacterTheme
           : undefined;
-        core.state.globalSettings = {
+        const updatedSettings = {
           ...newSettings,
           risingFilter: {
             ...newSettings.risingFilter,
@@ -2963,43 +3180,52 @@
             maxAge
           }
         };
-        const newRisingFilter = JSON.parse(
-          JSON.stringify(core.state.settings.risingFilter)
-        );
+        if (_.isEqual(previousSettings, updatedSettings)) return;
 
-        if (!_.isEqual(oldRisingFilter, newRisingFilter)) {
-          this.rebuildFilters();
-        }
+        const oldRisingFilter = _.cloneDeep(core.state.settings.risingFilter);
+        core.state.globalSettings = updatedSettings;
 
         if (this.settings.notifications)
           await core.notifications.requestPermission();
+
+        if (!_.isEqual(oldRisingFilter, updatedSettings.risingFilter)) {
+          this.rebuildFilters();
+        }
 
         EventBus.$emit('configuration-update', core.state.settings);
         await core.platform.reloadSettings();
       },
       async submitCharacterOverrides(): Promise<void> {
-        const oldRisingFilter = _.cloneDeep(
-          core.state.characterSettings.risingFilter
-        );
-        const newCharacterOverrides = { ...this.characterOverrides };
+        const globalExclusions = _.omitBy(
+          this.globalExclusions,
+          _.isUndefined
+        ) as GlobalExclusions;
+        if (!_.isEqual(core.state.globalExclusions, globalExclusions))
+          core.state.globalExclusions = globalExclusions;
 
-        if (
-          _.isEqual(
-            newCharacterOverrides.risingFilter,
-            this.settings.risingFilter
-          )
-        ) {
-          delete newCharacterOverrides.risingFilter;
+        const previousCharacterOverrides = core.state.characterSettings;
+        const oldRisingFilter = _.cloneDeep(core.state.settings.risingFilter);
+        // Unset (undefined) overrides mean "inherit from global"; drop them so
+        // they aren't persisted and don't make otherwise-equal overrides differ.
+        const characterOverrides = _.omitBy(
+          _.cloneDeep(this.characterOverrides),
+          _.isUndefined
+        ) as PartialSettings;
+        const newCharacterOverrides = _.isEqual(
+          characterOverrides.risingFilter,
+          this.settings.risingFilter
+        )
+          ? _.omit(characterOverrides, 'risingFilter')
+          : characterOverrides;
+
+        if (_.isEqual(previousCharacterOverrides, newCharacterOverrides)) {
+          return;
         }
 
         core.state.characterSettings = newCharacterOverrides;
         this.characterOverrides = newCharacterOverrides;
 
-        const newRisingFilter = _.cloneDeep(
-          core.state.characterSettings.risingFilter
-        );
-
-        if (!_.isEqual(oldRisingFilter, newRisingFilter)) {
+        if (!_.isEqual(oldRisingFilter, core.state.settings.risingFilter)) {
           this.rebuildFilters();
         }
 

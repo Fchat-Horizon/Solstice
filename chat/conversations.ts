@@ -9,7 +9,7 @@ import {
   Message,
   messageToString
 } from './common';
-import core from './core';
+import core, { effectiveList } from './core';
 import { Channel, Character, Conversation as Interfaces } from './interfaces';
 import l, { LocaleKey } from './localize';
 import {
@@ -410,7 +410,7 @@ class PrivateConversation
       1
     );
     delete state.privateMap[this.character.name.toLowerCase()];
-    if (this.typingStatus !== 'clear') {
+    if (this.ownTypingStatus !== 'clear') {
       this.setOwnTyping('clear');
     }
     await state.savePinned();
@@ -556,6 +556,7 @@ class ChannelConversation
       channel.mode === 'both' && channel.id in state.modes
         ? state.modes[channel.id]!
         : channel.mode;
+    this.isSendingAds = this.mode === 'ads';
 
     initConversationCache.call(this);
   }
@@ -655,6 +656,10 @@ class ChannelConversation
 
   close(): void {
     core.connection.send('LCH', { channel: this.channel.id });
+    this.onLeft();
+  }
+
+  onLeft(): void {
     clearInterval(this.cacheInterval);
     state.removeFromNavigationHistory(this);
   }
@@ -728,18 +733,19 @@ class ChannelConversation
     );
   }
 
-  async sendAd(text: string): Promise<void> {
-    if (text.length < 1) return;
+  async sendAd(text: string, signal?: AbortSignal): Promise<void> {
+    if (text.length < 1 || signal?.aborted) return;
 
     const initTime = Date.now();
 
     await Conversation.conversationThroat(async () => {
+      if (signal?.aborted) return;
       const throatTime = Date.now();
 
-      await Promise.all([
-        await Conversation.testPostDelay(),
-        await core.adCoordinator.requestTurnToPostAd()
-      ]);
+      await Conversation.testPostDelay();
+      if (signal?.aborted) return;
+      await core.adCoordinator.requestTurnToPostAd();
+      if (signal?.aborted) return;
 
       const delayTime = Date.now();
 
@@ -1047,13 +1053,16 @@ class State implements Interfaces.State {
     return true;
   }
 
-  removeFromNavigationHistory(conversation: Conversation) {
-    state.navigationHistory = state.navigationHistory.filter(
-      c => c !== conversation
-    );
-    state.navigationHistoryIndex = state.navigationHistory.indexOf(
-      state.selectedConversation
-    );
+  removeFromNavigationHistory(conversation: Conversation): void {
+    const history: Conversation[] = [];
+    let index = -1;
+    this.navigationHistory.forEach((c, i) => {
+      if (c !== conversation && c !== history[history.length - 1])
+        history.push(c);
+      if (i === this.navigationHistoryIndex) index = history.length - 1;
+    });
+    this.navigationHistory = history;
+    this.navigationHistoryIndex = index;
   }
 
   navigateBack(): boolean {
@@ -1062,6 +1071,15 @@ class State implements Interfaces.State {
 
   navigateForward(): boolean {
     return this.navigateHistory(1);
+  }
+
+  clearRecent(): void {
+    state.recent = [];
+    core.settingsStore.set('recent', state.recent);
+  }
+  clearRecentChannels(): void {
+    state.recentChannels = [];
+    core.settingsStore.set('recentChannels', state.recentChannels);
   }
 
   async reloadSettings(): Promise<void> {
@@ -1418,6 +1436,7 @@ export default function (this: any): Interfaces.State {
       delete state.channelMap[channel.id];
       await state.savePinned();
       if (state.selectedConversation === conv) state.show(state.consoleTab);
+      conv.onLeft();
     } else {
       const conv = state.channelMap[channel.id];
       if (conv === undefined) return;
@@ -1479,20 +1498,9 @@ export default function (this: any): Interfaces.State {
     const words = conversation.settings.highlightWords.slice();
     const watchedCharacters =
       conversation.settings.horizonHighlightUsers.slice();
-    if (conversation.settings.defaultHighlights) {
-      const globalHighlightWords = core.state.globalSettings.highlightWords;
-      const characterHighlightWords =
-        core.state.characterSettings.highlightWords ?? [];
-      words.push(...globalHighlightWords, ...characterHighlightWords);
-    }
-    const globalWatchedCharacters =
-      core.state.globalSettings.horizonHighlightUsers;
-    const characterWatchedCharacters =
-      core.state.characterSettings.horizonHighlightUsers ?? [];
-    watchedCharacters.push(
-      ...globalWatchedCharacters,
-      ...characterWatchedCharacters
-    );
+    if (conversation.settings.defaultHighlights)
+      words.push(...effectiveList('highlightWords'));
+    watchedCharacters.push(...effectiveList('horizonHighlightUsers'));
     if (
       (conversation.settings.highlight === Interfaces.Setting.Default &&
         core.state.settings.highlight) ||
@@ -1500,11 +1508,16 @@ export default function (this: any): Interfaces.State {
     )
       words.push(core.connection.character);
     for (let i = 0; i < words.length; ++i)
-      words[i] = words[i].replace(/[^\w]/gi, '\\$&');
+      words[i] = words[i].replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&');
     //tslint:disable-next-line:no-null-keyword
     const results =
       words.length > 0
-        ? message.text.match(new RegExp(`\\b(${words.join('|')})\\b`, 'i'))
+        ? message.text.match(
+            new RegExp(
+              `(?<![\\p{L}\\p{N}_])(${words.join('|')})(?![\\p{L}\\p{N}_])`,
+              'iu'
+            )
+          )
         : null;
     if (results !== null) {
       await core.notifications.notify(
@@ -1759,8 +1772,13 @@ export default function (this: any): Interfaces.State {
         time
       );
       await state.consoleTab.addMessage(message);
-      state.consoleTab.unread = Interfaces.UnreadState.Mention;
-      state.consoleTab.unreadCount++;
+      if (
+        state.consoleTab !== state.selectedConversation ||
+        !state.windowFocused
+      ) {
+        state.consoleTab.unread = Interfaces.UnreadState.Mention;
+        state.consoleTab.unreadCount++;
+      }
       await core.notifications.notify(
         state.consoleTab,
         l('events.broadcast.notification', { character: data.character }),

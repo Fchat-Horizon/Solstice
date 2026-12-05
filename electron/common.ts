@@ -54,6 +54,7 @@ export class GeneralSettings implements GeneralSettingsInterface {
   hwAcceleration = true;
   reducedMotion = false;
   horizonHighContrast = false;
+  horizonHighContrastMatcher = false;
   horizonColorblindMode: ColorblindMode = 'none';
   risingCacheExpiryDays = 30;
   horizonCacheMemoryCount = 350;
@@ -81,6 +82,8 @@ export class GeneralSettings implements GeneralSettingsInterface {
   forceNativeWindowControls: boolean = false;
   nativeWindowShowSingleTab: boolean = false;
   horizonForceAsciiProfiles: boolean = false;
+  risingAutoCompareKinks: boolean = true;
+  risingAutoExpandCustomKinks: boolean = true;
   hasImportedVanillaLogs: boolean = false;
   hasDismissedVanillaImport: boolean = false;
   vanillaCustomBaseDir: string | undefined = undefined;

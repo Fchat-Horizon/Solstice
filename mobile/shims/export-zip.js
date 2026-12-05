@@ -5,7 +5,4 @@
 // so this only keeps the desktop module out of the bundle.
 const unavailable = () => Promise.reject(new Error('Desktop ZIP export is not available on mobile.'));
 
-module.exports = {
-    writeExportZip: unavailable,
-    verifyExportZip: unavailable,
-};
+module.exports = { writeExportZip: unavailable };

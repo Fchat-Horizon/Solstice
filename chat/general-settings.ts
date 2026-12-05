@@ -3,13 +3,13 @@ import { ProfileViewerGalleryType } from '../site/utils';
 export type ColorblindMode =
   | 'none'
   | 'protanopia'
-  | 'protanomaly'
+  //  | 'protanomaly'
   | 'deuteranopia'
-  | 'deuteranomaly'
+  //  | 'deuteranomaly'
   | 'tritanopia'
-  | 'tritanomaly'
-  | 'achromatopsia'
-  | 'achromatomaly';
+  //  | 'tritanomaly'
+  | 'achromatopsia';
+//  | 'achromatomaly';
 
 export interface GeneralSettings {
   account: string;
@@ -38,6 +38,7 @@ export interface GeneralSettings {
   hwAcceleration: boolean;
   reducedMotion: boolean;
   horizonHighContrast: boolean;
+  horizonHighContrastMatcher: boolean;
   horizonColorblindMode: ColorblindMode;
   risingCacheExpiryDays: number;
   horizonCacheMemoryCount: number;
@@ -65,6 +66,8 @@ export interface GeneralSettings {
   forceNativeWindowControls: boolean;
   nativeWindowShowSingleTab: boolean;
   horizonForceAsciiProfiles: boolean;
+  risingAutoCompareKinks: boolean;
+  risingAutoExpandCustomKinks: boolean;
   hasImportedVanillaLogs: boolean;
   hasDismissedVanillaImport: boolean;
   vanillaCustomBaseDir: string | undefined;
