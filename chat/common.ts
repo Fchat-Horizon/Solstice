@@ -16,6 +16,11 @@ export function normalizeCharacterName(
   return character.replace(/[\r\n]/g, '');
 }
 
+export function isOwnCharacter(name: string | undefined | null): boolean {
+  const own = core.connection.character;
+  return !!name && !!own && name.toLowerCase() === own.toLowerCase();
+}
+
 export function profileLink(this: any | never, character: string): string {
   return `https://www.f-list.net/c/${normalizeCharacterName(character)}`;
 }
@@ -120,9 +125,6 @@ export class Settings implements ISettings {
 
   risingAdScore = true;
   risingLinkPreview = true;
-  risingAutoCompareKinks = true;
-
-  risingAutoExpandCustomKinks = true;
   risingCharacterPreview = true;
   risingComparisonInUserMenu = true;
   risingComparisonInSearch = true;
@@ -178,23 +180,28 @@ export class Settings implements ISettings {
     smartFilters: {
       ageplay: false,
       anthro: false,
+      cuntboy: false,
       female: false,
       feral: false,
+      herm: false,
       human: false,
       hyper: false,
       incest: false,
-      intersex: false,
       male: false,
+      maleHerm: false,
       microMacro: false,
       noFurries: false,
+      noGender: false,
       noHumans: false,
       obesity: false,
       pokemon: false,
       pregnancy: false,
       rape: false,
       scat: false,
+      shemale: false,
       std: false,
       taur: false,
+      transgender: false,
       gore: false,
       vore: false,
       unclean: false,
