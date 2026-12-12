@@ -9,22 +9,6 @@
   >
     <div v-html="styling"></div>
 
-    <!-- Startup/upgrade initializer overlay -->
-    <div
-      class="initializer"
-      :class="{
-        visible: !hasCompletedUpgrades,
-        complete: hasCompletedUpgrades,
-        shouldShow: shouldShowSpinner
-      }"
-    >
-      <div class="title">
-        {{ l('initializer.title') }}
-        <small>{{ l('initializer.subtitle') }}</small>
-      </div>
-      <i class="fas fa-circle-notch fa-spin search-spinner"></i>
-    </div>
-
     <BBCodeTester v-show="false"></BBCodeTester>
 
     <!-- Login card -->
@@ -147,6 +131,7 @@
                 class="form-check-input"
                 id="save"
                 v-model="saveLogin"
+                @change="onSaveLoginChange"
               />
               <label class="form-check-label" for="save">
                 {{ l('login.save') }}
@@ -441,7 +426,6 @@
         l: l,
         settings: undefined as any as GeneralSettings,
         osIsDark: remote.nativeTheme.shouldUseDarkColors as boolean,
-        hasCompletedUpgrades: undefined as any as boolean,
         importProgress: 0,
         profileName: '',
         profileStatus: '',
@@ -449,7 +433,6 @@
         fixCharacters: [] as ReadonlyArray<string>,
         fixCharacter: '',
         wordDefinitionLookup: '',
-        shouldShowSpinner: false,
         profileNameHistory: [] as string[],
         profilePointer: 0,
         isDevMode: (process.env.NODE_ENV !== 'production') as boolean,
@@ -548,15 +531,19 @@
           );
       });
 
-      await this.startAndUpgradeCache();
+      void EIconStore.getSharedStore(); // intentionally background
 
-      if (this.settings.account.length > 0) this.saveLogin = true;
+      this.saveLogin =
+        this.settings.saveLogin ?? this.settings.account.length > 0;
 
       // load auto-login flag from global settings
-      if (this.settings.horizonAutoLogin) this.autoLogin = true;
+      if (this.saveLogin && this.settings.horizonAutoLogin)
+        this.autoLogin = true;
 
-      this.password =
-        (await keyStore.getPassword('f-list.net', this.settings.account)) || '';
+      if (this.saveLogin)
+        this.password =
+          (await keyStore.getPassword('f-list.net', this.settings.account)) ||
+          '';
 
       log.debug('init.chat.keystore.get.done');
 
@@ -702,24 +689,6 @@
         );
       },
 
-      async startAndUpgradeCache(): Promise<void> {
-        log.debug('init.chat.cache.start');
-
-        const timer = setTimeout(() => {
-          this.shouldShowSpinner = true;
-        }, 250);
-
-        void EIconStore.getSharedStore(); // intentionally background
-
-        log.debug('init.eicons.update.done');
-
-        clearTimeout(timer);
-
-        parent.send('rising-upgrade-complete');
-        electron.ipcRenderer.send('rising-upgrade-complete');
-
-        this.hasCompletedUpgrades = true;
-      },
       async login(): Promise<void> {
         if (this.loggingIn) return;
         this.loggingIn = true;
@@ -768,13 +737,14 @@
             return;
           }
           electron.ipcRenderer.send('login-succeeded', this.settings.account);
+          electron.ipcRenderer.send(
+            'save-login',
+            this.settings.account,
+            this.settings.host,
+            this.settings.proxy,
+            this.saveLogin
+          );
           if (this.saveLogin) {
-            electron.ipcRenderer.send(
-              'save-login',
-              this.settings.account,
-              this.settings.host,
-              this.settings.proxy
-            );
             await keyStore.setPassword(
               'f-list.net',
               this.settings.account,
@@ -886,6 +856,15 @@
       },
       resetProxy(): void {
         this.settings.proxy = '';
+      },
+      async onSaveLoginChange(): Promise<void> {
+        this.settings.saveLogin = this.saveLogin;
+        if (!this.saveLogin) {
+          this.autoLogin = false;
+          this.settings.horizonAutoLogin = false;
+          await keyStore.deletePassword('f-list.net', this.settings.account);
+        }
+        electron.ipcRenderer.send('general-settings-update', this.settings);
       },
       onAutoLoginChange(): void {
         // Only allow auto-login if saveLogin is enabled
@@ -1206,7 +1185,7 @@
 
   .profileRefreshSpinner {
     font-size: 12pt;
-    opacity: 0.5;
+    opacity: var(--horizon-muted-opacity, 0.5);
   }
 
   .profile-viewer {
@@ -1229,55 +1208,6 @@
         display: block;
         max-height: 3em;
         overflow: auto;
-      }
-    }
-  }
-
-  .initializer {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    backdrop-filter: blur(3px) grayscale(35%);
-
-    &.shouldShow {
-      transition: all 0.25s;
-
-      &.visible {
-        opacity: 1;
-      }
-    }
-
-    &.complete {
-      pointer-events: none !important;
-    }
-
-    i {
-      font-size: 130pt;
-      top: 50%;
-      right: 50%;
-      transform: translate(-50%, -50%);
-      width: fit-content;
-    }
-
-    .title {
-      position: absolute;
-      top: 0;
-      background: rgba(147, 255, 215, 0.6);
-      width: 100%;
-      text-align: center;
-      padding-top: 20px;
-      padding-bottom: 20px;
-      font-weight: bold;
-
-      small {
-        display: block;
-        opacity: 0.8;
       }
     }
   }

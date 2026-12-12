@@ -1613,6 +1613,10 @@
       .expander {
         display: none;
       }
+
+      > .modal-backdrop {
+        display: none;
+      }
     }
 
     .new-conversation,

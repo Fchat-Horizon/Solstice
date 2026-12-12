@@ -271,7 +271,6 @@
         l,
         platform: process.platform,
         isMac: process.platform === 'darwin',
-        hasCompletedUpgrades: false,
         logoSrc,
         autoDownloadChecked: false
       };
@@ -537,7 +536,7 @@
 
   .changelog-header__subtitle {
     font-size: 0.9rem;
-    opacity: 0.75;
+    opacity: var(--horizon-muted-opacity, 0.75);
   }
 
   .changelog-scroll {
@@ -572,7 +571,7 @@
 
   .changelog-section__title small {
     font-size: 0.6em;
-    opacity: 0.6;
+    opacity: var(--horizon-muted-opacity, 0.6);
     margin-left: 0.5em;
   }
 
