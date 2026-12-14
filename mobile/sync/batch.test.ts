@@ -631,11 +631,11 @@ class HoldingTransport implements SyncTransport {
 }
 
 /**
- * A store that reports its reads to a watching transport. Each one yields to the
- * macrotask queue first: the in-memory store settles in microtasks, so without
- * that it would finish a whole batch before a socket write even leaves, and the
- * overlap under test would be invisible. Every real store is file-backed and does
- * yield like this.
+ * A store that reports its reads to a watching transport. Each one waits a few ms
+ * first: the in-memory store settles in microtasks, and a request only reaches the
+ * transport after its body is encrypted off-thread, so a quicker store can finish
+ * a whole small batch before any post shows up and the overlap under test goes
+ * unseen. Every real store is file-backed and is slower than this.
  */
 class WatchedStore extends MemorySyncStorage {
     private readonly watch: HoldingTransport;
@@ -646,7 +646,7 @@ class WatchedStore extends MemorySyncStorage {
     }
 
     private async note(): Promise<void> {
-        await new Promise((resolve) => setImmediate(resolve));
+        await new Promise((resolve) => setTimeout(resolve, 5));
         if(this.watch.outstanding > 0) this.watch.sawStoreWork = true;
     }
 
