@@ -15,8 +15,8 @@ canaries). Solstice's is different, and this file is the one to follow here.
 - **The tag is the trigger.** Pushing `v*` starts `build.yml` (signed Android APKs) and `ios.yml`
   (the IPA plus, for a stable, the public SideStore source manifest). Both attach their assets to a
   **draft** release that you publish by hand once the assets look right.
-- **Two remotes**: `origin` (Fchat-Horizon/Solstice) and `fork` (Kannamoris/Solstice) are kept in
-  sync, and testers install from the fork.
+- **One repo**: everything releases from `origin` (Fchat-Horizon/Solstice). Kannamoris/Solstice used
+  to get the same tags, but it is no longer maintained, so nothing pushes there anymore.
 
 ## The release
 
@@ -27,16 +27,16 @@ pnpm release 2026.10.0        # the explicit version; release-it does not guess 
 
 That runs the local gate (`typecheck`, `test`, `i18n:check`, `check`) and refuses to go on if any of
 it fails, then bumps the version everywhere, commits `chore: release v<version>`, tags it, and
-pushes to both remotes, prompting before the commit, the tag and the push.
+pushes to `origin`, prompting before the commit, the tag and the push.
 
 The branch and the tag go as **separate pushes**, deliberately: a tag pushed in the same `git push`
 as a branch does not fire the `tags:` triggers, so `build.yml` and `ios.yml` never run and you get no
-draft release. If that ever happens anyway, the tag is already on the remotes, and re-pushing it is a
+draft release. If that ever happens anyway, the tag is already on the remote, and re-pushing it is a
 no-op, so delete it and push it again on its own:
 
 ```bash
-git push origin :refs/tags/v2026.10.0 && git push fork :refs/tags/v2026.10.0
-git push origin v2026.10.0 && git push fork v2026.10.0
+git push origin :refs/tags/v2026.10.0
+git push origin v2026.10.0
 ```
 
 That is safe only while nothing has been published against the tag.
@@ -70,17 +70,15 @@ pnpm release:notes            # sets the release body, writes the Discord post
 pnpm release:notes --dry-run  # same, without touching GitHub
 ```
 
-This sets the body on both remotes' releases, because each remote's CI builds its own draft from the
-tag, and refuses to run while the notes still contain `TODO` or an em dash. If one remote's build has
-not finished yet it says so and leaves that one alone, so re-running is safe. It also writes
+This sets the body of the draft release, and refuses to run while the notes still contain `TODO` or
+an em dash. If the build has not created the draft yet it says so, and re-running is safe. It also writes
 `release-notes/discord-v<version>.md`, the announcement post in the shape the Discord channel
 expects, and warns when it is over Discord's 2000 character limit: trim it by hand, and a re-run
 will keep your trimmed version rather than regenerate it.
 
 ```bash
-# 4. Publish both drafts when the assets look right.
+# 4. Publish the draft when the assets look right.
 gh release edit v2026.10.0 -R Fchat-Horizon/Solstice --draft=false
-gh release edit v2026.10.0 -R Kannamoris/Solstice --draft=false
 ```
 
 Publishing matters for more than visibility on iOS: the public SideStore source is
@@ -103,9 +101,8 @@ writing but are addressed to testers rather than users.
 - **It fails after the commit and tag but before the push.** `git reset --hard HEAD~1` and
   `git tag -d v<version>`, then re-run.
 - **The tag is pushed but a build fails.** Fix forward: the draft release is just a container, so
-  delete the draft, delete the tag on both remotes, and re-tag when the fix is in. Never re-point a
+  delete the draft, delete the tag on the remote, and re-tag when the fix is in. Never re-point a
   tag that a published release used.
-- **The fork push failed** (it runs after the origin push): `git push fork development --follow-tags`.
 - **Dry run anything**: `pnpm release 2026.10.0 --dry-run` prints every command without running it,
   with one exception worth knowing: the version bump itself (`npm version`) runs for real, so a dry
   run leaves `package.json` modified. Undo it with `git checkout package.json`. To see only what the

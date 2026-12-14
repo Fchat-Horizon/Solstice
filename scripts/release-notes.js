@@ -181,21 +181,10 @@ function publish(version, dryRun) {
   // House rule, and easier to catch here than in review.
   if (body.includes('—')) fail(`${file} contains an em dash`);
 
-  // The tag is pushed to both remotes and each one's CI builds its own draft
-  // release, so both need the notes. Testers install from the fork.
-  const repos = ['origin', 'fork']
-    .map(remote => {
-      let url;
-      try {
-        url = git('remote', 'get-url', remote);
-      } catch {
-        return null;
-      }
-      const match = /github\.com[/:]([^/]+\/[^/.]+)/.exec(url);
-      return match && match[1];
-    })
-    .filter(Boolean);
-  if (!repos.length) fail('no GitHub origin or fork remote to publish to');
+  const originUrl = git('remote', 'get-url', 'origin');
+  const match = /github\.com[/:]([^/]+\/[^/.]+)/.exec(originUrl);
+  if (!match) fail(`origin (${originUrl}) is not a GitHub remote`);
+  const repos = [match[1]];
 
   // Written before touching GitHub, so a failed upload still leaves you the
   // post to look over.
@@ -238,7 +227,7 @@ function publish(version, dryRun) {
       `COULD NOT set the body of ${repo} v${version}; has its build finished?`
     );
   console.log(
-    'The releases are still drafts. Publish them when the assets look right:'
+    'The release is still a draft. Publish it when the assets look right:'
   );
   for (const repo of repos)
     console.log(`  gh release edit v${version} -R ${repo} --draft=false`);

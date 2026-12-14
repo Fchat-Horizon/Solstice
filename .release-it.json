@@ -25,9 +25,7 @@
     "after:bump": "node scripts/sync-electron-version.js ${version}",
     "after:release": [
       "git push origin v${version}",
-      "git push fork HEAD",
-      "git push fork v${version}",
-      "echo 'Branch and tag pushed to origin and fork, each tag on its own push so the release workflows fire. Next: pnpm release:notes:draft, edit release-notes/v${version}.md, wait for CI, then pnpm release:notes. See docs/releasing.md.'"
+      "echo 'Branch and tag pushed, each tag on its own push so the release workflows fire. Next: pnpm release:notes:draft, edit release-notes/v${version}.md, wait for CI, then pnpm release:notes. See docs/releasing.md.'"
     ]
   }
 }
