@@ -625,11 +625,14 @@
           flex: 0 1 535px;
           min-height: 0;
           max-height: 535px;
+          display: flex;
+          flex-direction: column;
 
           .carousel-inner {
             overflow-x: hidden;
             overflow-y: scroll;
-            height: 100%;
+            flex: 1 1 auto;
+            min-height: 0;
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(77px, 1fr));
             // auto rows shrink to fit the height because of the global min-height: 0
