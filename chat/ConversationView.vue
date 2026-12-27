@@ -415,6 +415,7 @@
       <div class="bbcode-editor-controls">
         <div
           class="char-count"
+          :class="conversation.enteredText.length > 0 ? 'entered' : ''"
           v-if="isChannel(conversation) || isPrivate(conversation)"
           style="margin-right: 5px"
         >
@@ -1153,6 +1154,11 @@
       },
 
       refreshMemo(event: { character: string; memo: CharacterMemo }): void {
+        if (
+          !this.isPrivate(this.conversation) ||
+          this.conversation.name.toLowerCase() !== event.character.toLowerCase()
+        )
+          return;
         this.userMemo = event.memo.memo;
       },
 
