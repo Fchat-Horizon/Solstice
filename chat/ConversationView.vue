@@ -415,6 +415,7 @@
       <div class="bbcode-editor-controls">
         <div
           class="char-count"
+          :class="conversation.enteredText.length > 0 ? 'entered' : ''"
           v-if="isChannel(conversation) || isPrivate(conversation)"
           style="margin-right: 5px"
         >
@@ -423,11 +424,7 @@
         </div>
         <ul
           class="nav nav-pills send-ads-switcher"
-          v-if="
-            isChannel(conversation) &&
-            (conversation.channel.mode === 'both' ||
-              (conversation.channel.mode === 'ads' && adCountdown !== 0))
-          "
+          v-if="showSendAdsSwitcher"
           style="position: relative; z-index: 10; margin-right: 5px"
         >
           <li class="nav-item" v-if="conversation.channel.mode === 'both'">
@@ -642,6 +639,11 @@
       },
       removedBBCodeTags(): string {
         return core.state.removedBBCodeTags;
+      },
+      showSendAdsSwitcher(): boolean {
+        if (!this.isChannel(this.conversation)) return false;
+        const mode = this.conversation.channel.mode;
+        return mode === 'both' || (mode === 'ads' && this.adCountdown !== 0);
       },
       isConsoleTab(): boolean {
         return this.conversation === core.conversations.consoleTab;
@@ -992,6 +994,9 @@
         const classes: any = {};
         const layout = core.state.settings.chatLayoutMode || 'classic';
 
+        classes['floating-char-count'] =
+          this.settings.enterSend && !this.showSendAdsSwitcher;
+
         if (this.isPrivate(this.conversation)) {
           classes['filter-channel-messages'] = filter.hidePrivateMessages;
           classes['layout-' + layout] = true;
@@ -1153,6 +1158,11 @@
       },
 
       refreshMemo(event: { character: string; memo: CharacterMemo }): void {
+        if (
+          !this.isPrivate(this.conversation) ||
+          this.conversation.name.toLowerCase() !== event.character.toLowerCase()
+        )
+          return;
         this.userMemo = event.memo.memo;
       },
 
